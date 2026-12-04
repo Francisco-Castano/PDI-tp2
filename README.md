@@ -84,5 +84,5 @@ python tp2ej1.py
 
 ```bash
 cd Ejercicio2
-python tp2Ej2.py
+python tp2ej2.py
 ```
