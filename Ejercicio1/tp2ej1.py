@@ -56,14 +56,11 @@ AREA_MIN = 10000    # area minima (px) para aceptar un objeto
 # 1) imagen original 
 
 img_bgr = cv2.imread(IMG_PATH)
-print(f"Imagen original: {img_bgr.shape[1]}x{img_bgr.shape[0]} px")
 esc = 2576 / img_bgr.shape[1]    
 img_bgr = cv2.resize(img_bgr, (2576, round(img_bgr.shape[0] * esc)))
-print(f"Imagen redimensionada (factor {esc:.2f}) para que los kernels queden calibrados")
 img = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
 H, W = img.shape[:2]
 imshow(img, color_img=True, colorbar=False, title='1) Imagen original')
-print(f"1) Imagen de trabajo: {W}x{H} px")
 
 # 2) Pasaje a CIELAB y suavizado
 
@@ -76,7 +73,6 @@ plt.subplot(222, sharex=ax1, sharey=ax1), imshow(lab[:, :, 0], new_fig=False, co
 plt.subplot(223, sharex=ax1, sharey=ax1), imshow(lab[:, :, 1], new_fig=False, colorbar=False, title='a')
 plt.subplot(224, sharex=ax1, sharey=ax1), imshow(lab[:, :, 2], new_fig=False, colorbar=False, title='b')
 plt.show(block=False)
-print("2) Imagen suavizada (Gaussiana 5x5) y convertida a CIELAB")
 
 # 3) Croma + gradiente 
 
@@ -97,7 +93,6 @@ ax1 = plt.subplot(131); imshow(mask_C, new_fig=False, colorbar=False, title='Mas
 plt.subplot(132, sharex=ax1, sharey=ax1), imshow(mask_G, new_fig=False, colorbar=False, title='Mascara gradiente')
 plt.subplot(133, sharex=ax1, sharey=ax1), imshow(mask, new_fig=False, colorbar=False, title='3) croma OR gradiente')
 plt.show(block=False)
-print(f"3) Otsu gradiente = {th_G:.1f} | {(mask > 0).mean()*100:.1f}% marcado como objeto")
 
 # --- 4) morfologia: cierre -> relleno -> apertura 
 
@@ -109,7 +104,6 @@ plt.figure()
 ax1 = plt.subplot(121); imshow(mask, new_fig=False, colorbar=False, title='Antes')
 plt.subplot(122, sharex=ax1, sharey=ax1), imshow(m, new_fig=False, colorbar=False, title='4) Cierre + relleno + apertura')
 plt.show(block=False)
-print("4) Morfologia aplicada (cierre 9x9, relleno de huecos, apertura 41x41)")
 
 # --- 5) separacion de objetos: erosion -> componentes -> dilatacion -----------------
 
@@ -169,7 +163,6 @@ ax1 = plt.subplot(131); imshow(m, new_fig=False, colorbar=False, title='Antes de
 plt.subplot(132, sharex=ax1, sharey=ax1), imshow(er, new_fig=False, colorbar=False, title='5) Erosion 41x41')
 plt.subplot(133, sharex=ax1, sharey=ax1), imshow(mask_obj, new_fig=False, colorbar=False, title='Objetos reconstruidos')
 plt.show(block=False)
-print(f"5) Objetos separados por erosion 41x41: {len(objetos)} (area >= {AREA_MIN})")
 
 # 6) resultado final 
 
@@ -185,8 +178,7 @@ plt.subplot(132, sharex=ax1, sharey=ax1), imshow(seg, new_fig=False, color_img=T
 plt.subplot(133, sharex=ax1, sharey=ax1), imshow(img_cont, new_fig=False, color_img=True, colorbar=False, title='Contornos')
 plt.show(block=False)
 
-for k, (cx, cy, area, bw, bh) in enumerate(objetos, 1):
-    print(f"   Objeto {k:2d}: centro = ({cx:6.1f}, {cy:6.1f}) | area = {area:6d} px | bbox = {bw}x{bh}")
+print(f"A) Objetos segmentados: {len(objetos)}")
 
 # B. clasificacion de monedas y conteo automatico
 
@@ -272,6 +264,7 @@ FP_PUNTO = 0.0597      # Fp = A/P^2 | cara superior: Fp >= 0.0700 | laterales: F
 valores = []
 img_dados = img.copy()
 
+print("C) Valor de la cara superior por dado")
 for k, i in enumerate(ids_dados, 1):
     # Mascara del dado, erosionada para no tomar el borde oscuro contra el fondo
     dado = (labels_f == i).astype(np.uint8)
@@ -293,7 +286,6 @@ for k, i in enumerate(ids_dados, 1):
 # candidatos: componentes conectadas de la mascara de puntos
 
     n_p, lab_p, st_p, cen_p = cv2.connectedComponentsWithStats(puntos)
-    print(f"C) Dado {k} (objeto {i}): umbral Otsu = {th_p:.0f} | {n_p - 1} candidatos (incluye ruido)")
 
     roi_num = roi_rgb.copy()
     valor = 0
@@ -312,10 +304,9 @@ for k, i in enumerate(ids_dados, 1):
             valor += 1
         px, py = cen_p[j]
         cv2.circle(roi_num, (int(px), int(py)), 16, (0, 255, 0) if es_punto else (255, 0, 0), 3)
-        print(f"   Candidato {j:2d}: area = {area_p:5d} | Fp = {fp_p:6.4f} --> {'punto' if es_punto else 'descartado'}")
 
     valores.append(valor)
-    print(f"C) Dado {k}: valor de la cara superior = {valor}")
+    print(f"   Dado {k}: valor = {valor}")
     cv2.putText(img_dados, str(valor), (x + w // 2 - 25, y + h // 2 + 30), cv2.FONT_HERSHEY_SIMPLEX, 3, (255, 0, 0), 8)
 
     plt.figure()
