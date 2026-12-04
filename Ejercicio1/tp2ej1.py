@@ -1,21 +1,3 @@
-"""
-Trabajo Práctico II - PDI - 2026 (2° semestre)
-Problema 1 - Detección y clasificación de monedas y dados
-
-A. Segmentar monedas y dados automáticamente.
-B. Clasificar las monedas y realizar un conteo automático.
-C. Determinar el valor de la cara superior de cada dado y contarlos.
-
-Pipeline:
-  1) CIELAB: inRange sobre a,b (fondo gris) y gradiente morfológico + Otsu   
-  2) Cierre + imfillhole + apertura                                           
-  3) Erosión + componentes conectadas + dilatación                            
-  4) Fp = A/P^2 y canal b medio para los dados; umbrales de área para
-     los tipos de moneda                                                      
-  5) Dados: Otsu sobre L, componentes conectadas, área y Fp de cada punto
-
-"""
-
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
@@ -75,7 +57,7 @@ AREA_MIN = 10000    # area minima (px) para aceptar un objeto
 
 img_bgr = cv2.imread(IMG_PATH)
 print(f"Imagen original: {img_bgr.shape[1]}x{img_bgr.shape[0]} px")
-esc = 2576 / img_bgr.shape[1]    # Los kernels estan calibrados para 2576 px de ancho
+esc = 2576 / img_bgr.shape[1]    
 img_bgr = cv2.resize(img_bgr, (2576, round(img_bgr.shape[0] * esc)))
 print(f"Imagen redimensionada (factor {esc:.2f}) para que los kernels queden calibrados")
 img = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
