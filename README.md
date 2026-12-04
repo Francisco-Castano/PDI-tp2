@@ -51,7 +51,7 @@ Todas las versiones están fijadas en `requirements.txt`.
 
 ## Instalación
   
-1. Crear y activar un entorno virtual (recomendado):
+1. Crear y activar un entorno virtual:
  
 ```bash
 # Linux / macOS
