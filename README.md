@@ -11,12 +11,14 @@ Trabajo práctico con dos ejercicios de procesamiento de imágenes en Python usa
 .
 ├── README.md
 ├── requirements.txt
+├── TUIA_PDI_TP2_2026_C2.pdf
+├── Informe
 ├── Ejercicio1/
 │   ├── tp2ej1.py
-│   └── monedas.jpg        <- imagen de entrada (debe agregarse)
+│   └── monedas.jpg        
 └── Ejercicio2/
     ├── tp2ej2.py
-    ├── img01.png          <- imágenes de entrada (deben agregarse)
+    ├── img01.png          
     ├── ...
     └── img12.png
 ```
