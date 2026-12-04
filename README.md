@@ -50,15 +50,8 @@ Dependencias que se instalan junto con Matplotlib:
 Todas las versiones están fijadas en `requirements.txt`.
 
 ## Instalación
- 
-1. Clonar el repositorio y entrar a la carpeta raíz:
- 
-```bash
-git clone <URL-del-repositorio>
-cd <nombre-del-repositorio>
-```
- 
-2. Crear y activar un entorno virtual (recomendado):
+  
+1. Crear y activar un entorno virtual (recomendado):
  
 ```bash
 # Linux / macOS
@@ -70,13 +63,15 @@ python -m venv venv
 venv\Scripts\Activate.ps1
 ```
  
-3. Instalar las dependencias:
+2. Instalar las dependencias:
  
 ```bash
 pip install -r requirements.txt
 ```
 
 ## Ejecución
+
+Desde la carpeta del repositorio.
 
 ### Ejercicio 1
 
