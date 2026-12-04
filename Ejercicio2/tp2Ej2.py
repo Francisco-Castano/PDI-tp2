@@ -80,3 +80,79 @@ def mejor_grupo(binarias, h_min, h_max):
         if len(mejor_G) == 6:
             break
     return mejor_desc, mejor_bin, mejor_G
+# Deteccion de la placa
+def detectar_patente(gray):
+    desc, img_bin, G = mejor_grupo(binarias_global(gray, range(80, 200, 10)), h_min=8, h_max=25)
+    if not G:
+        return None, None, None, []
+    # La placa es la caja que contiene a los caracteres, con un margen alrededor.
+    h = int(np.median([c[3] for c in G]))
+    x0 = max(min(c[0] for c in G) - h, 0)
+    y0 = max(min(c[1] for c in G) - h // 2, 0)
+    x1 = min(max(c[0] + c[2] for c in G) + h, gray.shape[1])
+    y1 = min(max(c[1] + c[3] for c in G) + h // 2, gray.shape[0])
+    return (x0, y0, x1, y1), desc, img_bin, G
+
+
+# Segmentacion de caracteres
+def segmentar_caracteres(placa_gray):
+    # Umbral global con barrido, ahora solo dentro de la placa (alcanza en la mayoría de las patentes).
+    desc, img_bin, G = mejor_grupo(binarias_global(placa_gray, range(70, 200, 10)), h_min=8, h_max=25)
+    # Si no aparecen los 6 caracteres, algún caracter quedo pegado al marco asi que usamos umbral local.
+    if len(G) < 6:
+        desc_l, bin_l, G_l = mejor_grupo(binarias_local(placa_gray, 13, range(-5, -35, -5)), h_min=8, h_max=25)
+        if len(G_l) > len(G):
+            desc, img_bin, G = desc_l, bin_l, G_l
+
+    G = sorted(G, key=lambda c: c[0])   # de izquierda a derecha
+    return desc, img_bin, G
+
+
+resumen = []
+for n in range(1, 13):
+    nombre = f'img{n:02d}.png'
+    img = cv2.imread(nombre)
+    img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+    # A
+    caja, desc_a, bin_a, G_a = detectar_patente(gray)
+    if caja is None:
+        print(f'{nombre}: no se encontró la patente')
+        continue
+    x0, y0, x1, y1 = caja
+    im_cands = img_rgb.copy()
+    for (x, y, w, h) in candidatos_caracter(bin_a, 8, 25):
+        cv2.rectangle(im_cands, (x, y), (x + w, y + h), (255, 0, 0), 1)
+    for (x, y, w, h) in G_a:
+        cv2.rectangle(im_cands, (x, y), (x + w, y + h), (0, 255, 0), 2)
+    im_placa = img_rgb.copy()
+    cv2.rectangle(im_placa, (x0, y0), (x1, y1), (0, 255, 0), 2)
+
+    # B
+    placa_gray = gray[y0:y1, x0:x1]
+    desc_b, bin_b, G_b = segmentar_caracteres(placa_gray)
+    im_chars = cv2.cvtColor(placa_gray, cv2.COLOR_GRAY2RGB)
+    for (x, y, w, h) in G_b:
+        cv2.rectangle(im_chars, (x, y), (x + w, y + h), (0, 255, 0), 1)
+
+    print(f'{nombre}: A) {desc_a}, caracteres usados para ubicar la placa={len(G_a)}, '
+          f'placa=({x0},{y0})-({x1},{y1}) | B) {desc_b}, caracteres segmentados={len(G_b)}')
+    resumen.append((nombre, im_chars, len(G_b)))
+
+    plt.figure(figsize=(14, 7))
+    plt.suptitle(nombre)
+    plt.subplot(231), plt.imshow(gray, cmap='gray'), plt.title('A1. Escala de grises'), plt.axis('off')
+    plt.subplot(232), plt.imshow(bin_a, cmap='gray'), plt.title(f'A2. Umbral {desc_a}'), plt.axis('off')
+    plt.subplot(233), plt.imshow(im_cands), plt.title('A3. Candidatos (rojo) y grupo (verde)'), plt.axis('off')
+    plt.subplot(234), plt.imshow(im_placa), plt.title('A4. Placa detectada'), plt.axis('off')
+    plt.subplot(235), plt.imshow(bin_b, cmap='gray'), plt.title(f'B1. Placa, umbral {desc_b}'), plt.axis('off')
+    plt.subplot(236), plt.imshow(im_chars), plt.title(f'B2. Caracteres: {len(G_b)}'), plt.axis('off')
+    plt.show(block=False)
+
+#Resumen de las 12 patentes
+plt.figure(figsize=(14, 8))
+for k, (nombre, im_chars, cant) in enumerate(resumen, start=1):
+    plt.subplot(4, 3, k), plt.imshow(im_chars), plt.title(f'{nombre}: {cant} caracteres'), plt.axis('off')
+plt.suptitle('Resumen: caracteres segmentados por patente')
+plt.show(block=True)
