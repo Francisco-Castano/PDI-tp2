@@ -94,16 +94,7 @@ plt.subplot(132, sharex=ax1, sharey=ax1), imshow(mask_G, new_fig=False, colorbar
 plt.subplot(133, sharex=ax1, sharey=ax1), imshow(mask, new_fig=False, colorbar=False, title='3) croma OR gradiente')
 plt.show(block=False)
 
-# --- 4) morfologia: cierre -> relleno -> apertura 
-
-m = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, ellipse(9))
-m = imfillhole(m)
-m = cv2.morphologyEx(m, cv2.MORPH_OPEN, ellipse(41))
-
-plt.figure()
-ax1 = plt.subplot(121); imshow(mask, new_fig=False, colorbar=False, title='Antes')
-plt.subplot(122, sharex=ax1, sharey=ax1), imshow(m, new_fig=False, colorbar=False, title='4) Cierre + relleno + apertura')
-plt.show(block=False)
+m = mask
 
 # --- 5) separacion de objetos: erosion -> componentes -> dilatacion -----------------
 
