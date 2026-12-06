@@ -51,7 +51,6 @@ def ellipse(k):
 # parámetros
 
 IMG_PATH = 'monedas.jpg'
-AREA_MIN = 10000    # area minima (px) para aceptar un objeto
 
 # 1) imagen original 
 
@@ -106,7 +105,6 @@ objetos = []
 for i in range(1, num):
     nucleo = (lab_er == i).astype(np.uint8) * 255
     obj = cv2.dilate(nucleo, ellipse(41))
-    obj = cv2.bitwise_and(obj, m)
 
 # estadisticas del objeto (componentes conectadas)
 
@@ -117,28 +115,12 @@ for i in range(1, num):
     bw, bh = st[1, cv2.CC_STAT_WIDTH], st[1, cv2.CC_STAT_HEIGHT]
     area = int(st[1, cv2.CC_STAT_AREA])
 
-# descarto objetos chicos y los que tocan el borde de la imagen
-
-    if area < AREA_MIN:
-        continue
-    if x == 0 or y == 0 or x + bw >= W or y + bh >= H:
-        continue
-
 # recorte del objeto (con margen) para procesar solo esa zona
 
     M = 100
     y0, y1 = max(y - M, 0), min(y + bh + M, H)
     x0, x1 = max(x - M, 0), min(x + bw + M, W)
     obj = obj[y0:y1, x0:x1]
-
-# cierre + relleno de huecos para regularizar el contorno
-    obj = cv2.morphologyEx(obj, cv2.MORPH_CLOSE, ellipse(101))
-    obj = imfillhole(obj)
-
-# mismo tratamiento para todos los objetos: apertura -> cierre (recupera zonas oscuras)
-
-    obj = cv2.morphologyEx(obj, cv2.MORPH_OPEN, ellipse(81))
-    obj = cv2.morphologyEx(obj, cv2.MORPH_CLOSE, ellipse(151))
 
     # saco la zona de los otros objetos para que no se unan
 
@@ -191,6 +173,7 @@ num_f, labels_f, stats_f, centroids_f = cv2.connectedComponentsWithStats(mask_ob
 labeled_image = np.zeros_like(img)
 
 # --- Caracteristicas de cada objeto ---------------------------------------
+
 datos = {}
 for i in range(1, num_f):
     obj = (labels_f == i).astype(np.uint8)
@@ -203,7 +186,7 @@ for i in range(1, num_f):
 ids_dados = [i for i, (a, f, b) in datos.items() if f < FP_DADO and b < B_DADO]
 ids_monedas = [i for i in datos if i not in ids_dados]
 
-# --- Tipo de moneda segun el area (umbrales fijos, como clasifico_celulas) ---
+# --- Tipo de moneda segun el area
 tipo_moneda = {}
 for i in ids_monedas:
     area = datos[i][0]
@@ -224,7 +207,7 @@ plt.xlabel('Area [px]'), plt.yticks([])
 plt.title('B) Area de las monedas y umbrales de clasificacion')
 plt.show(block=False)
 
-# --- Clasificacion --------------------------------------------------------
+# --- Clasificacion 
 print("B) Clasificacion por objeto")
 for i in range(1, num_f):
     area, fp, b_med = datos[i]
@@ -261,7 +244,7 @@ for k, i in enumerate(ids_dados, 1):
     dado = (labels_f == i).astype(np.uint8)
     dado_er = cv2.erode(dado, ellipse(15))
 
-    # Recorte del dado con su bounding box (como en clasifico_Letras_AB)
+    # Recorte del dado con su bounding box 
     x, y = stats_f[i, cv2.CC_STAT_LEFT], stats_f[i, cv2.CC_STAT_TOP]
     w, h = stats_f[i, cv2.CC_STAT_WIDTH], stats_f[i, cv2.CC_STAT_HEIGHT]
     roi_rgb = img[y:y + h, x:x + w]
